@@ -1,53 +1,45 @@
 #!/usr/bin/env python3
-"""Number theory: GCD, modular arithmetic, primality, factorization."""
-import math,random
-def gcd(a,b):
-    while b: a,b=b,a%b
-    return a
-def lcm(a,b): return a*b//gcd(a,b)
-def extended_gcd(a,b):
-    if b==0: return a,1,0
-    g,x,y=extended_gcd(b,a%b); return g,y,x-a//b*y
-def mod_inverse(a,m):
-    g,x,_=extended_gcd(a,m)
-    if g!=1: return None
-    return x%m
-def chinese_remainder(remainders,moduli):
-    M=1
-    for m in moduli: M*=m
-    x=0
-    for r,m in zip(remainders,moduli):
-        Mi=M//m;yi=mod_inverse(Mi,m);x+=r*Mi*yi
-    return x%M
-def is_prime(n,k=20):
-    if n<2: return False
-    if n<4: return True
-    if n%2==0: return False
-    d,r=n-1,0
-    while d%2==0: d//=2;r+=1
-    for _ in range(k):
-        a=random.randrange(2,n-1);x=pow(a,d,n)
-        if x==1 or x==n-1: continue
-        for _ in range(r-1):
-            x=pow(x,2,n)
-            if x==n-1: break
-        else: return False
-    return True
+"""Number theory — Euler totient, Mobius, Legendre, factorization."""
+import sys, math
+
 def factorize(n):
-    factors=[]
-    for p in range(2,int(n**0.5)+1):
-        while n%p==0: factors.append(p);n//=p
-    if n>1: factors.append(n)
+    factors = {}
+    d = 2
+    while d*d <= n:
+        while n % d == 0: factors[d] = factors.get(d,0)+1; n //= d
+        d += 1
+    if n > 1: factors[n] = factors.get(n,0)+1
     return factors
+
 def euler_totient(n):
-    result=n
-    for p in set(factorize(n)): result-=result//p
+    result = n
+    for p in factorize(n): result = result * (p-1) // p
     return result
-if __name__=="__main__":
-    assert gcd(48,18)==6;assert lcm(4,6)==12
-    assert mod_inverse(3,7)==5
-    assert chinese_remainder([2,3,1],[3,4,5])==11
-    assert is_prime(104729);assert not is_prime(104730)
-    assert factorize(360)==[2,2,2,3,3,5]
-    assert euler_totient(12)==4
-    print("Number theory OK")
+
+def mobius(n):
+    f = factorize(n)
+    if any(v > 1 for v in f.values()): return 0
+    return 1 if len(f) % 2 == 0 else -1
+
+def legendre(a, p):
+    if a % p == 0: return 0
+    r = pow(a, (p-1)//2, p)
+    return -1 if r == p-1 else r
+
+def is_primitive_root(g, p):
+    phi = p - 1; f = factorize(phi)
+    return all(pow(g, phi//q, p) != 1 for q in f)
+
+def cli():
+    if len(sys.argv) < 3:
+        print("Usage: number_theory <cmd> <n> [args]"); print("  factor|totient|mobius|legendre|primroot"); sys.exit(1)
+    cmd, n = sys.argv[1], int(sys.argv[2])
+    if cmd == "factor": print(f"{n} = {factorize(n)}")
+    elif cmd == "totient": print(f"φ({n}) = {euler_totient(n)}")
+    elif cmd == "mobius": print(f"μ({n}) = {mobius(n)}")
+    elif cmd == "legendre": p = int(sys.argv[3]); print(f"({n}/{p}) = {legendre(n,p)}")
+    elif cmd == "primroot":
+        for g in range(2, n):
+            if is_primitive_root(g, n): print(f"Smallest primitive root mod {n}: {g}"); break
+
+if __name__ == "__main__": cli()
