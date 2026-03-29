@@ -1,76 +1,55 @@
 #!/usr/bin/env python3
-"""number_theory - Number theory utilities (GCD, modular arithmetic, Chinese remainder)."""
-import sys
+"""Number theory utilities. Zero dependencies."""
+import math
 
-def gcd(a, b):
-    while b:
-        a, b = b, a % b
-    return a
+def divisors(n):
+    divs = []
+    for i in range(1, int(math.isqrt(n)) + 1):
+        if n % i == 0:
+            divs.append(i)
+            if i != n // i: divs.append(n // i)
+    return sorted(divs)
 
-def lcm(a, b):
-    return a * b // gcd(a, b)
+def sigma(n, k=1):
+    """Sum of k-th powers of divisors."""
+    return sum(d**k for d in divisors(n))
 
-def extended_gcd(a, b):
-    if a == 0:
-        return b, 0, 1
-    g, x, y = extended_gcd(b % a, a)
-    return g, y - (b // a) * x, x
+def mobius(n):
+    if n == 1: return 1
+    d = 2; factors = 0
+    temp = n
+    while d * d <= temp:
+        if temp % d == 0:
+            temp //= d; factors += 1
+            if temp % d == 0: return 0
+        d += 1
+    if temp > 1: factors += 1
+    return 1 if factors % 2 == 0 else -1
 
-def mod_inverse(a, m):
-    g, x, _ = extended_gcd(a % m, m)
-    if g != 1:
-        raise ValueError(f"No inverse: gcd({a},{m})={g}")
-    return x % m
+def is_perfect(n): return sigma(n, 1) == 2 * n
+def is_abundant(n): return sigma(n, 1) > 2 * n
+def is_deficient(n): return sigma(n, 1) < 2 * n
 
-def mod_pow(base, exp, mod):
-    result = 1
-    base %= mod
-    while exp > 0:
-        if exp & 1:
-            result = result * base % mod
-        exp >>= 1
-        base = base * base % mod
-    return result
+def legendre_symbol(a, p):
+    if a % p == 0: return 0
+    ls = pow(a, (p-1)//2, p)
+    return -1 if ls == p - 1 else ls
 
-def chinese_remainder(remainders, moduli):
-    N = 1
-    for m in moduli:
-        N *= m
-    x = 0
-    for r, m in zip(remainders, moduli):
-        Ni = N // m
-        x += r * Ni * mod_inverse(Ni, m)
-    return x % N
+def digit_sum(n):
+    return sum(int(d) for d in str(abs(n)))
 
-def euler_totient(n):
-    result = n
-    p = 2
-    while p * p <= n:
-        if n % p == 0:
-            while n % p == 0:
-                n //= p
-            result -= result // p
-        p += 1
-    if n > 1:
-        result -= result // n
-    return result
+def digital_root(n):
+    n = abs(n)
+    if n == 0: return 0
+    return 1 + (n - 1) % 9
 
-def test():
-    assert gcd(12, 8) == 4
-    assert lcm(12, 8) == 24
-    assert mod_inverse(3, 7) == 5  # 3*5=15≡1(mod 7)
-    assert mod_pow(2, 10, 1000) == 24  # 1024 % 1000
-    # CRT: x≡2(mod3), x≡3(mod5), x≡2(mod7) => x=23
-    assert chinese_remainder([2, 3, 2], [3, 5, 7]) == 23
-    assert euler_totient(10) == 4  # {1,3,7,9}
-    assert euler_totient(1) == 1
-    g, x, y = extended_gcd(35, 15)
-    assert g == 5
-    assert 35*x + 15*y == 5
-    print("OK: number_theory")
+def collatz(n):
+    seq = [n]
+    while n != 1:
+        n = n // 2 if n % 2 == 0 else 3 * n + 1
+        seq.append(n)
+    return seq
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "test":
-        test()
-    else:
-        print("Usage: number_theory.py test")
+    print(f"Divisors of 60: {divisors(60)}")
+    print(f"Collatz(27): {len(collatz(27))} steps")
