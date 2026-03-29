@@ -1,19 +1,11 @@
-# number_theory
+# number-theory
 
-Number theory — totient, mobius, Legendre symbol, quadratic residues
+Number theory utilities (GCD, modular arithmetic, Chinese remainder).
 
 ## Usage
 
 ```bash
-python3 number_theory.py --help
+python3 number_theory.py test
 ```
 
-## Features
-
-- Single file, zero dependencies
-- Python 3.8+ compatible
-- CLI interface
-
-## License
-
-MIT
+Zero dependencies. Python 3.8+.
